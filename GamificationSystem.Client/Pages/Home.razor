@@ -1,0 +1,123 @@
+﻿@page "/"
+
+<div class="animate-fade-in">
+    <div class="mb-5">
+        <h1 class="display-5 mb-2">Welcome back, Hero!</h1>
+        <p class="text-muted">You're doing great. Keep up the momentum to reach Level 2.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="glass-card stat-card">
+                <span class="stat-label">Total Points</span>
+                <span class="stat-value">1,250</span>
+                <div class="mt-2 small text-success">
+                    <i class="fas fa-arrow-up"></i> +12% this week
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card stat-card">
+                <span class="stat-label">Achievements</span>
+                <span class="stat-value">8 / 24</span>
+                <div class="progress mt-3" style="height: 4px; background: rgba(255,255,255,0.1);">
+                    <div class="progress-bar bg-primary" style="width: 33%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card stat-card">
+                <span class="stat-label">Current Level</span>
+                <span class="stat-value">1</span>
+                <span class="text-muted small">Novice Explorer</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card stat-card">
+                <span class="stat-label">Badges Earned</span>
+                <span class="stat-value">3</span>
+                <div class="d-flex gap-2 mt-2">
+                    <i class="fas fa-medal text-warning"></i>
+                    <i class="fas fa-medal text-secondary"></i>
+                    <i class="fas fa-medal text-bronze" style="color: #cd7f32;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="m-0">Recent Activity</h4>
+                    <button class="btn btn-sm btn-outline-primary">View All</button>
+                </div>
+                <div class="activity-timeline">
+                    <div class="activity-item d-flex gap-3 mb-4">
+                        <div class="activity-icon bg-success bg-opacity-10 text-success p-2 rounded">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Unlocked achievement: First Step</div>
+                            <div class="text-muted small">2 hours ago • +50 pts</div>
+                        </div>
+                    </div>
+                    <div class="activity-item d-flex gap-3 mb-4">
+                        <div class="activity-icon bg-primary bg-opacity-10 text-primary p-2 rounded">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Points Added: Daily Login</div>
+                            <div class="text-muted small">5 hours ago • +10 pts</div>
+                        </div>
+                    </div>
+                    <div class="activity-item d-flex gap-3">
+                        <div class="activity-icon bg-warning bg-opacity-10 text-warning p-2 rounded">
+                            <i class="fas fa-medal"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Earned Badge: Early Bird</div>
+                            <div class="text-muted small">Yesterday • Silver Tier</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.2));">
+                <h4>Leaderboard</h4>
+                <p class="text-muted small mb-4">Top performers this month</p>
+                
+                <div class="leaderboard-list">
+                    <div class="d-flex align-items-center gap-3 mb-3 p-2 rounded hover-surface">
+                        <span class="fw-bold text-accent">#1</span>
+                        <div class="rounded-circle bg-light" style="width: 32px; height: 32px;"></div>
+                        <div class="flex-grow-1 small fw-bold">AlexStorm</div>
+                        <div class="small fw-bold">2,450</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mb-3 p-2 rounded hover-surface">
+                        <span class="fw-bold text-muted">#2</span>
+                        <div class="rounded-circle bg-light" style="width: 32px; height: 32px;"></div>
+                        <div class="flex-grow-1 small fw-bold">CodeWizard</div>
+                        <div class="small fw-bold">2,310</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 p-2 rounded hover-surface">
+                        <span class="fw-bold text-muted">#3</span>
+                        <div class="rounded-circle bg-light" style="width: 32px; height: 32px;"></div>
+                        <div class="flex-grow-1 small fw-bold">ByteKnight</div>
+                        <div class="small fw-bold">2,180</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-surface:hover {
+        background: rgba(255,255,255,0.05);
+    }
+    .text-accent {
+        color: var(--accent);
+    }
+</style>

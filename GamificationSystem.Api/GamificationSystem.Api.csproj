@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<DebugType>full</DebugType>
+	</PropertyGroup>
+
+	<ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.2" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GamificationSystem.Application\GamificationSystem.Application.csproj" />
+    <ProjectReference Include="..\GamificationSystem.Infrastructure\GamificationSystem.Infrastructure.csproj" />
+    <ProjectReference Include="..\GamificationSystem.Shared\GamificationSystem.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,95 @@
+@page "/badges"
+@inject IBadgeService BadgeService
+@using GamificationSystem.Shared.DTOs
+
+<div class="animate-fade-in">
+    <div class="mb-5">
+        <h1 class="display-6 mb-1">Badges</h1>
+        <p class="text-muted">Collect unique badges to showcase your expertise and status.</p>
+    </div>
+
+    @if (badges == null)
+    {
+        <div class="d-flex justify-content-center p-5">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var badge in badges)
+            {
+                <div class="col-md-3 col-sm-6 text-center">
+                    <div class="glass-card p-4 badge-container h-100">
+                        <div class="badge-icon mb-3 @badge.Tier.ToLower()">
+                            <i class="@(string.IsNullOrEmpty(badge.Icon) ? "fas fa-medal" : badge.Icon) fa-3x"></i>
+                        </div>
+                        <h5 class="mb-1">@badge.Name</h5>
+                        <div class="badge-tier @badge.Tier.ToLower() mb-3 small fw-bold text-uppercase">
+                            @badge.Tier
+                        </div>
+                        
+                        @if (badge.IsEarned)
+                        {
+                            <div class="earned-status text-success small">
+                                <i class="fas fa-check-circle me-1"></i> Earned on @badge.EarnedAt?.ToShortDateString()
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="earned-status text-muted small">
+                                <i class="fas fa-lock me-1"></i> Not Yet Earned
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<BadgeDto>? badges;
+
+    protected override async Task OnInitializedAsync()
+    {
+        badges = await BadgeService.GetBadges();
+    }
+}
+
+<style>
+    .badge-container {
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .badge-container:hover {
+        transform: scale(1.05) rotate(2deg);
+    }
+
+    .badge-icon {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.05);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .badge-icon.bronze { border-color: #cd7f32; color: #cd7f32; }
+    .badge-icon.silver { border-color: #c0c0c0; color: #c0c0c0; }
+    .badge-icon.gold { border-color: #ffd700; color: #ffd700; }
+    .badge-icon.platinum { border-color: #e5e4e2; color: #e5e4e2; }
+
+    .badge-container:hover .badge-icon {
+        box-shadow: 0 0 30px rgba(255,215,0,0.2);
+    }
+
+    .badge-tier.bronze { color: #cd7f32; }
+    .badge-tier.silver { color: #c0c0c0; }
+    .badge-tier.gold { color: #ffd700; }
+    .badge-tier.platinum { color: #e5e4e2; }
+</style>

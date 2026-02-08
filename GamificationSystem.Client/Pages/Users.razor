@@ -1,0 +1,455 @@
+@page "/users"
+@inject IUserService UserService
+@using GamificationSystem.Shared.DTOs
+
+<div class="animate-fade-in p-2 p-md-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+        <div>
+            <h1 class="display-5 fw-bold mb-1 gradient-text">System Heroes</h1>
+            <p class="text-muted lead mb-0">Manage your legends and track their glorious achievements.</p>
+        </div>
+        <button class="btn btn-primary btn-lg shadow-glow animate-pulse" @onclick="ShowCreateModal">
+            <i class="fas fa-plus-circle me-2"></i> Summon New Hero
+        </button>
+    </div>
+
+    @if (users == null)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center p-5 glass-card">
+            <div class="spinner-grow text-primary mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+            <p class="text-muted fw-bold">Gathering hero data from the realm...</p>
+        </div>
+    }
+    else if (!users.Any())
+    {
+        <div class="glass-card text-center p-5 animate-scale-up">
+            <div class="display-1 text-muted mb-4 opacity-25">
+                <i class="fas fa-users-slash"></i>
+            </div>
+            <h3>No Heroes Found</h3>
+            <p class="text-muted">The realm is currently empty. Summon your first hero to begin the adventure!</p>
+            <button class="btn btn-outline-primary mt-3" @onclick="ShowCreateModal">Summon Now</button>
+        </div>
+    }
+    else
+    {
+        <div class="glass-container animate-slide-up">
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>Hero Identity</th>
+                            <th>Current Tier</th>
+                            <th>Power Points</th>
+                            <th>Collection</th>
+                            <th class="text-center">Action Center</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in users)
+                        {
+                            <tr class="hero-row">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-wrapper shadow-sm">
+                                            @if (!string.IsNullOrEmpty(user.AvatarUrl))
+                                            {
+                                                <img src="@user.AvatarUrl" class="avatar-img" />
+                                            }
+                                            else
+                                            {
+                                                <div class="avatar-placeholder">
+                                                    <i class="fas fa-user-shield"></i>
+                                                </div>
+                                            }
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold hero-name">@user.Username</div>
+                                            <div class="text-muted small">@user.Email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="tier-badge">
+                                        <span class="dot"></span>
+                                        Level @user.Level
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="points-display">
+                                        <i class="fas fa-bolt text-warning me-1"></i>
+                                        <span class="fw-black">@user.TotalPoints.ToString("N0")</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-3">
+                                        <div class="stat-item" title="Badges">
+                                            <i class="fas fa-medal text-accent"></i>
+                                            <span>@user.BadgeCount</span>
+                                        </div>
+                                        <div class="stat-item" title="Achievements">
+                                            <i class="fas fa-trophy text-primary"></i>
+                                            <span>@user.AchievementCount</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button class="btn btn-icon btn-outline-info" @onclick="() => EditUser(user.Id)" title="Update Records">
+                                            <i class="fas fa-pen-nib"></i>
+                                        </button>
+                                        <button class="btn btn-icon btn-outline-danger" @onclick="() => ConfirmDelete(user.Id)" title="Exile Hero">
+                                            <i class="fas fa-skull"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @if (showModal)
+    {
+        <div class="modal-backdrop-blur" @onclick="CancelCreate"></div>
+        <div class="modal-wrapper animate-zoom-in">
+            <div class="glass-card modal-content-custom">
+                <div class="modal-header-custom">
+                    <h3 class="gradient-text m-0">Summoning Ritual</h3>
+                    <button class="btn-close-custom" @onclick="CancelCreate">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <EditForm Model="@newUser" OnValidSubmit="HandleValidSubmit">
+                    <DataAnnotationsValidator />
+                    
+                    <div class="modal-body-custom pt-4">
+                        <div class="input-group-custom mb-4">
+                            <label>Hero Name</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-id-badge"></i>
+                                <InputText @bind-Value="newUser.Username" placeholder="e.g. DragonSlayer99" />
+                            </div>
+                            <ValidationMessage For="@(() => newUser.Username)" class="error-msg" />
+                        </div>
+                        
+                        <div class="input-group-custom mb-5">
+                            <label>Magic Scroll (Email)</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-scroll"></i>
+                                <InputText @bind-Value="newUser.Email" placeholder="hero@realm.com" />
+                            </div>
+                            <ValidationMessage For="@(() => newUser.Email)" class="error-msg" />
+                        </div>
+                    </div>
+
+                    <div class="modal-footer-custom d-flex gap-3">
+                        <button type="button" class="btn btn-ghost w-100" @onclick="CancelCreate">Abandon</button>
+                        <button type="submit" class="btn btn-primary w-100 shadow-glow">Cast Spell (Summon)</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<UserDto>? users;
+    private CreateUserDto newUser = new();
+    private bool showModal = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUsers();
+    }
+
+    private async Task LoadUsers()
+    {
+        users = await UserService.GetUsers();
+    }
+
+    private void ShowCreateModal()
+    {
+        newUser = new();
+        showModal = true;
+    }
+
+    private void CancelCreate()
+    {
+        showModal = false;
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        try 
+        {
+            await UserService.CreateUser(newUser);
+            showModal = false;
+            await LoadUsers();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error creating user: {ex.Message}");
+        }
+    }
+
+    private void EditUser(Guid id) { /* Implementation */ }
+    
+    private async Task ConfirmDelete(Guid id) 
+    {
+        await UserService.DeleteUser(id);
+        await LoadUsers();
+    }
+}
+
+<style>
+    .gradient-text {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .shadow-glow {
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+    }
+
+    .glass-container {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 1.5rem;
+        overflow: hidden;
+    }
+
+    .table-custom {
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table-custom th {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-row {
+        transition: all 0.2s ease;
+    }
+
+    .hero-row:hover {
+        background: rgba(139, 92, 246, 0.05);
+    }
+
+    .hero-row td {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        vertical-align: middle;
+    }
+
+    .avatar-wrapper {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--surface-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-placeholder {
+        font-size: 1.5rem;
+        color: var(--primary);
+    }
+
+    .hero-name {
+        font-size: 1.05rem;
+        letter-spacing: -0.01em;
+    }
+
+    .tier-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(139, 92, 246, 0.15);
+        color: #a78bfa;
+        padding: 0.4rem 0.8rem;
+        border-radius: 2rem;
+        font-weight: 700;
+        font-size: 0.85rem;
+        border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .tier-badge .dot {
+        width: 6px;
+        height: 6px;
+        background: #a78bfa;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #a78bfa;
+    }
+
+    .points-display {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.1rem;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .btn-icon {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-icon:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Modal Styling */
+    .modal-backdrop-blur {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(8px);
+        z-index: 1040;
+    }
+
+    .modal-wrapper {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1050;
+        width: 95%;
+        max-width: 500px;
+    }
+
+    .modal-content-custom {
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 2.5rem;
+    }
+
+    .modal-header-custom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-close-custom {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1.25rem;
+        transition: color 0.2s ease;
+    }
+
+    .btn-close-custom:hover {
+        color: var(--text);
+    }
+
+    .input-group-custom label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+    }
+
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-wrapper i {
+        position: absolute;
+        left: 1.25rem;
+        color: var(--primary);
+        opacity: 0.6;
+    }
+
+    .input-wrapper input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0.75rem;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        color: white;
+        transition: all 0.2s ease;
+    }
+
+    .input-wrapper input:focus {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+    }
+
+    .error-msg {
+        color: var(--secondary);
+        font-size: 0.75rem;
+        margin-top: 0.4rem;
+        font-weight: 500;
+    }
+
+    .btn-ghost {
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 0.75rem;
+        font-weight: 600;
+    }
+
+    .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+    }
+
+    .animate-zoom-in {
+        animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @@keyframes zoomIn {
+        from { transform: translate(-50%, -45%) scale(0.95); opacity: 0; }
+        to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    .animate-slide-up {
+        animation: slideUp 0.6s ease-out forwards;
+    }
+
+    @@keyframes slideUp {
+        from { transform: translateY(30px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+</style>

@@ -1,0 +1,109 @@
+@page "/leaderboard"
+@inject ILeaderboardService LeaderboardService
+@using GamificationSystem.Shared.DTOs
+
+<div class="animate-fade-in">
+    <div class="mb-5 text-center">
+        <h1 class="display-5 mb-2"><i class="fas fa-crown text-accent me-3"></i>Hall of Fame</h1>
+        <p class="text-muted">The elite performers of GamerHub. Will you be next?</p>
+    </div>
+
+    @if (leaderboard == null)
+    {
+        <div class="d-flex justify-content-center p-5">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4 justify-content-center mb-5">
+            @foreach (var entry in leaderboard.Take(3))
+            {
+                <div class="col-md-3">
+                    <div class="glass-card p-4 text-center podium-card rank-@entry.Rank">
+                        <div class="rank-badge mb-3">@entry.Rank</div>
+                        <div class="rounded-circle mx-auto mb-3 podium-avatar" style="background-image: url('@entry.AvatarUrl'); background-size: cover;"></div>
+                        <h4 class="mb-1">@entry.Username</h4>
+                        <div class="text-accent fw-bold mb-2">@entry.TotalPoints PTS</div>
+                        <div class="badge bg-surface-light text-muted">Level @entry.Level</div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="glass-card overflow-hidden">
+            <table class="table table-dark table-hover mb-0 leaderboard-table">
+                <thead>
+                    <tr>
+                        <th class="px-4 py-3 border-0">Rank</th>
+                        <th class="py-3 border-0">User</th>
+                        <th class="py-3 border-0">Level</th>
+                        <th class="py-3 border-0 text-end px-4">Points</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in leaderboard.Skip(3))
+                    {
+                        <tr>
+                            <td class="px-4 py-3 align-middle fw-bold text-muted">#@entry.Rank</td>
+                            <td class="py-3 align-middle">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-circle bg-surface-light" style="width: 32px; height: 32px; background-image: url('@entry.AvatarUrl'); background-size: cover;"></div>
+                                    <span class="fw-bold">@entry.Username</span>
+                                </div>
+                            </td>
+                            <td class="py-3 align-middle">
+                                <span class="badge bg-surface-light">@entry.Level</span>
+                            </td>
+                            <td class="py-3 align-middle text-end px-4 fw-bold text-accent">@entry.TotalPoints</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private List<UserLeaderboardDto>? leaderboard;
+
+    protected override async Task OnInitializedAsync()
+    {
+        leaderboard = await LeaderboardService.GetLeaderboard(20);
+    }
+}
+
+<style>
+    .podium-card {
+        border-bottom: 4px solid transparent;
+    }
+    .rank-1 { border-color: var(--accent); transform: scale(1.1); z-index: 10; }
+    .rank-2 { border-color: #c0c0c0; }
+    .rank-3 { border-color: #cd7f32; }
+
+    .podium-avatar {
+        width: 80px;
+        height: 80px;
+        background: var(--surface-light);
+        border: 3px solid rgba(255,255,255,0.1);
+    }
+
+    .rank-1 .podium-avatar { border-color: var(--accent); }
+
+    .rank-badge {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        line-height: 30px;
+        border-radius: 50%;
+        background: var(--surface-light);
+        font-weight: 800;
+        font-size: 0.8rem;
+    }
+
+    .rank-1 .rank-badge { background: var(--accent); color: var(--background); }
+
+    .leaderboard-table td {
+        border-color: rgba(255,255,255,0.05);
+    }
+</style>

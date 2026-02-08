@@ -1,0 +1,36 @@
+﻿@inherits LayoutComponentBase
+
+<div class="bb-page">
+    <aside class="nav-menu">
+        <div class="d-flex align-items-center gap-3 mb-5 px-3">
+            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                <i class="fas fa-gamepad text-white"></i>
+            </div>
+            <h4 class="m-0" style="letter-spacing: -0.02em;">Gamer<span class="text-primary">Hub</span></h4>
+        </div>
+        <NavMenu />
+    </aside>
+
+    <main class="flex-grow-1">
+        <header class="d-flex justify-content-end align-items-center p-4">
+            <div class="glass-card px-4 py-2 d-flex align-items-center gap-3">
+                <div class="text-end">
+                    <div class="fw-bold">Guest User</div>
+                    <div class="text-muted small">Level 1 Novice</div>
+                </div>
+                <div class="rounded-circle bg-secondary" style="width: 40px; height: 40px;"></div>
+            </div>
+        </header>
+
+        <div class="page-container">
+            @Body
+        </div>
+    </main>
+</div>
+
+<style>
+    .bb-page {
+        display: flex;
+        min-height: 100vh;
+    }
+</style>

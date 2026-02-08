@@ -1,0 +1,105 @@
+@page "/achievements"
+@inject IAchievementService AchievementService
+@using GamificationSystem.Shared.DTOs
+
+<div class="animate-fade-in">
+    <div class="mb-5">
+        <h1 class="display-6 mb-1">Achievements</h1>
+        <p class="text-muted">Unlock rewards and track your journey through GamerHub.</p>
+    </div>
+
+    @if (achievements == null)
+    {
+        <div class="d-flex justify-content-center p-5">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var achievement in achievements)
+            {
+                <div class="col-md-4 col-sm-6">
+                    <div class="glass-card achievement-card @(achievement.IsUnlocked ? "unlocked" : "locked")">
+                        <div class="card-icon mb-3">
+                            <i class="@(string.IsNullOrEmpty(achievement.Icon) ? "fas fa-trophy" : achievement.Icon) fa-2x"></i>
+                        </div>
+                        <h5 class="mb-2">@achievement.Name</h5>
+                        <p class="text-muted small flex-grow-1">@achievement.Description</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-white border-opacity-10">
+                            <span class="badge @(achievement.IsUnlocked ? "bg-success" : "bg-surface-light text-muted")">
+                                @(achievement.IsUnlocked ? "Unlocked" : "Locked")
+                            </span>
+                            <span class="text-accent fw-bold small">@achievement.Points PTS</span>
+                        </div>
+
+                        @if (achievement.IsUnlocked && achievement.UnlockedAt.HasValue)
+                        {
+                            <div class="unlocked-date mt-2 text-muted small">
+                                <i class="far fa-clock me-1"></i> @achievement.UnlockedAt.Value.ToShortDateString()
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<AchievementDto>? achievements;
+
+    protected override async Task OnInitializedAsync()
+    {
+        achievements = await AchievementService.GetAchievements();
+    }
+}
+
+<style>
+    .achievement-card {
+        padding: 1.5rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .achievement-card.locked {
+        opacity: 0.7;
+        filter: grayscale(0.5);
+    }
+
+    .achievement-card.locked::after {
+        content: '\f023';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        color: var(--text-muted);
+        font-size: 1.25rem;
+    }
+
+    .achievement-card.unlocked {
+        border-color: var(--primary);
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.15);
+    }
+
+    .card-icon {
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.05);
+        border-radius: 12px;
+        color: var(--primary);
+    }
+
+    .unlocked .card-icon {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+    }
+</style>
